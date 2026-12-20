@@ -1,11 +1,22 @@
+import Constants from 'expo-constants';
 import { Platform } from 'react-native';
 
-// In production web builds, set EXPO_PUBLIC_API_URL (e.g. https://msd-eats-api.onrender.com).
-// For local testing on a physical phone, set EXPO_PUBLIC_API_URL to http://<laptop-wifi-ip>:5000.
+// Production Netlify builds bake EXPO_PUBLIC_API_URL from Netlify Environment Variables
+// (e.g. https://msd-eats-api.onrender.com).
+// Local web falls back to http://localhost:5000; Expo Go on LAN auto-uses your laptop IP; Emulator uses 10.0.2.2:5000.
 const envUrl = (process.env.EXPO_PUBLIC_API_URL || '').trim().replace(/\/+$/, '');
+const rawHostUri =
+  Constants.expoConfig?.hostUri ||
+  Constants.manifest2?.extra?.expoGo?.debuggerHost ||
+  '';
+const lanHost = rawHostUri.split(':')[0];
+const nativeFallback =
+  lanHost && lanHost !== 'localhost' && lanHost !== '127.0.0.1'
+    ? `http://${lanHost}:5000`
+    : 'http://10.0.2.2:5000';
 
 export const BASE_URL =
-  envUrl || (Platform.OS === 'web' ? 'http://localhost:5000' : 'http://10.0.2.2:5000');
+  envUrl || (Platform.OS === 'web' ? 'http://localhost:5000' : nativeFallback);
 
 let authToken = null;
 

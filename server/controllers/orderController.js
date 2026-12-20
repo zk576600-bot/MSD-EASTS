@@ -99,7 +99,7 @@ exports.placeOrder = async (req, res, next) => {
     const total = discounted + serviceCharge + tax;
 
     const order = await Order.create({
-      orderCode: `ORD-${Date.now().toString().slice(-6)}`,
+      orderCode: `ORD-${Date.now().toString().slice(-6)}-${Math.floor(10 + Math.random() * 90)}`,
       user: req.user._id,
       customerName: req.user.fullName,
       items: normalizedItems,

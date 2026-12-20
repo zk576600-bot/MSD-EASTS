@@ -87,15 +87,37 @@ exports.updateMenuItem = async (req, res, next) => {
     if (!mongoose.isValidObjectId(id)) {
       return res.status(400).json({ message: 'Invalid menu item id' });
     }
-    if (req.body.price !== undefined) {
-      const numPrice = Number(req.body.price);
+    const allowed = [
+      'name',
+      'description',
+      'price',
+      'category',
+      'image',
+      'photoKey',
+      'extraCategories',
+      'rating',
+      'isSpecial',
+      'isAvailable',
+    ];
+    const updates = {};
+    for (const key of allowed) {
+      if (req.body[key] !== undefined) updates[key] = req.body[key];
+    }
+    if (updates.name !== undefined && !String(updates.name).trim()) {
+      return res.status(400).json({ message: 'Dish name cannot be empty' });
+    }
+    if (updates.category !== undefined && !String(updates.category).trim()) {
+      return res.status(400).json({ message: 'Category cannot be empty' });
+    }
+    if (updates.price !== undefined) {
+      const numPrice = Number(updates.price);
       if (!Number.isFinite(numPrice) || numPrice < 0) {
         return res.status(400).json({ message: 'Price must be a non-negative number' });
       }
-      req.body.price = numPrice;
+      updates.price = numPrice;
     }
 
-    const updated = await MenuItem.findByIdAndUpdate(id, req.body, { new: true, runValidators: true });
+    const updated = await MenuItem.findByIdAndUpdate(id, updates, { new: true, runValidators: true });
     if (!updated) {
       return res.status(404).json({ message: 'Menu item not found' });
     }

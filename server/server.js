@@ -10,19 +10,30 @@ const { getTables } = require('./controllers/reservationController');
 
 const app = express();
 
+// Normalize CORS origins (strip trailing slashes so Netlify URLs match reliably)
 const allowedOrigins = (process.env.CORS_ORIGIN || '*')
   .split(',')
-  .map((o) => o.trim())
+  .map((o) => o.trim().replace(/\/+$/, ''))
   .filter(Boolean);
 
 app.use(
   cors({
-    origin: allowedOrigins.includes('*') ? '*' : allowedOrigins,
+    origin(origin, callback) {
+      if (!origin || allowedOrigins.includes('*')) {
+        return callback(null, true);
+      }
+      const normalized = origin.replace(/\/+$/, '');
+      if (allowedOrigins.includes(normalized)) {
+        return callback(null, true);
+      }
+      return callback(new Error(`CORS blocked for origin: ${origin}`));
+    },
+    credentials: false,
   })
 );
 app.use(express.json());
 
-// Ensure MongoDB is connected before API handlers execute (required for serverless platforms like Vercel).
+// Ensure MongoDB is connected before API handlers execute
 async function ensureDb(req, res, next) {
   try {
     await connectDB({ exitOnError: false });

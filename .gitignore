@@ -6,7 +6,8 @@ dist/
 .env
 .env.local
 .env.*.local
-server/.env
-
 .env.*
+server/.env
+server/.env.*
 !.env.example
+!server/.env.example

@@ -4,10 +4,17 @@ const Table = require('../models/Table');
 
 const PHONE_RE = /^03\d{2}-\d{7}$/;
 const ACTIVE_STATUSES = ['Pending', 'Accepted'];
+const VALID_SLOTS = Array.from({ length: 11 }, (_, i) => `${String(12 + i).padStart(2, '0')}:00`);
 
 const todayDateKey = () => {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+
+const slotToDate = (dateStr, timeStr) => {
+  const [y, m, d] = dateStr.split('-').map(Number);
+  const [hh, mm] = timeStr.split(':').map(Number);
+  return new Date(y, m - 1, d, hh, mm || 0, 0, 0);
 };
 
 const formatReservation = (doc) => ({
@@ -71,11 +78,14 @@ exports.createReservation = async (req, res, next) => {
     if (!PHONE_RE.test(phone || '')) {
       return res.status(400).json({ message: 'Phone must match format 03XX-XXXXXXX' });
     }
-    if (!date || date < todayDateKey()) {
+    if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date) || date < todayDateKey()) {
       return res.status(400).json({ message: 'Reservation date cannot be in the past' });
     }
-    if (!timeSlot) {
-      return res.status(400).json({ message: 'Time slot is required' });
+    if (!timeSlot || !VALID_SLOTS.includes(timeSlot)) {
+      return res.status(400).json({ message: 'Time slot must be an hourly slot between 12:00 and 22:00' });
+    }
+    if (slotToDate(date, timeSlot).getTime() - Date.now() < 60 * 60 * 1000) {
+      return res.status(400).json({ message: 'Reservations must be booked at least one hour in advance' });
     }
     const size = Number(partySize);
     if (!Number.isInteger(size) || size < 1 || size > 12) {
