@@ -1,0 +1,428 @@
+{
+  "info": {
+    "name": "MSD EATS Restaurant App API (A2)",
+    "_postman_id": "a2f4b8c1-9d2e-4f10-8a11-msdeats2026",
+    "description": "Complete REST API collection for MSD EATS Restaurant App (Assignment 2) covering Health, Auth, Menu CRUD, Role Protection, Failing Validation Cases, Tables, Reservations, and Orders.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000" },
+    { "key": "customerToken", "value": "" },
+    { "key": "managerToken", "value": "" },
+    { "key": "menuItemId", "value": "" },
+    { "key": "tableId", "value": "" },
+    { "key": "orderId", "value": "" },
+    { "key": "reservationId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Health Check",
+      "item": [
+        {
+          "name": "GET /api/health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/api/health", "host": ["{{baseUrl}}"], "path": ["api", "health"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Auth",
+      "item": [
+        {
+          "name": "POST /api/auth/register (New Customer)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Zainab Tariq\",\n  \"email\": \"zainab@test.com\",\n  \"password\": \"Zainab123\",\n  \"role\": \"customer\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/auth/register", "host": ["{{baseUrl}}"], "path": ["api", "auth", "register"] }
+          }
+        },
+        {
+          "name": "POST /api/auth/login (Customer)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.token) pm.collectionVariables.set('customerToken', res.token);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"customer@test.com\",\n  \"password\": \"Customer1\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/auth/login", "host": ["{{baseUrl}}"], "path": ["api", "auth", "login"] }
+          }
+        },
+        {
+          "name": "POST /api/auth/login (Manager)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.token) pm.collectionVariables.set('managerToken', res.token);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"manager@test.com\",\n  \"password\": \"Manager123\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/auth/login", "host": ["{{baseUrl}}"], "path": ["api", "auth", "login"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Menu CRUD & Auth Tests",
+      "item": [
+        {
+          "name": "GET /api/menu (All Items)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const items = pm.response.json();",
+                  "if (Array.isArray(items) && items.length > 0) pm.collectionVariables.set('menuItemId', items[0].id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/api/menu", "host": ["{{baseUrl}}"], "path": ["api", "menu"] }
+          }
+        },
+        {
+          "name": "GET /api/menu?category=Chicken&search=karahi",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/menu?category=Chicken&search=karahi",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "menu"],
+              "query": [
+                { "key": "category", "value": "Chicken" },
+                { "key": "search", "value": "karahi" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /api/menu/:id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/api/menu/{{menuItemId}}", "host": ["{{baseUrl}}"], "path": ["api", "menu", "{{menuItemId}}"] }
+          }
+        },
+        {
+          "name": "POST /api/menu (FAIL - No Token -> 401)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Peshawari Tikka\",\n  \"description\": \"Charcoal grilled chicken\",\n  \"price\": 750,\n  \"category\": \"Chicken\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/menu", "host": ["{{baseUrl}}"], "path": ["api", "menu"] }
+          }
+        },
+        {
+          "name": "POST /api/menu (FAIL - Customer Token -> 403)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{customerToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Peshawari Tikka\",\n  \"description\": \"Charcoal grilled chicken\",\n  \"price\": 750,\n  \"category\": \"Chicken\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/menu", "host": ["{{baseUrl}}"], "path": ["api", "menu"] }
+          }
+        },
+        {
+          "name": "POST /api/menu (PASS - Manager Token -> 201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const item = pm.response.json();",
+                  "if (item && item.id) pm.collectionVariables.set('menuItemId', item.id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{managerToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Special Lamb Chops\",\n  \"description\": \"Herb-marinated chops seared over coals\",\n  \"price\": 1650,\n  \"category\": \"Beef\",\n  \"isSpecial\": true\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/menu", "host": ["{{baseUrl}}"], "path": ["api", "menu"] }
+          }
+        },
+        {
+          "name": "PUT /api/menu/:id (Manager Update Price -> 200)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{managerToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"price\": 1750\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/menu/{{menuItemId}}", "host": ["{{baseUrl}}"], "path": ["api", "menu", "{{menuItemId}}"] }
+          }
+        },
+        {
+          "name": "DELETE /api/menu/:id (Manager Delete -> 200)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{managerToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/menu/{{menuItemId}}", "host": ["{{baseUrl}}"], "path": ["api", "menu", "{{menuItemId}}"] }
+          }
+        },
+        {
+          "name": "POST /api/menu (FAIL - Missing Name -> 400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{managerToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Missing dish name\",\n  \"price\": 500,\n  \"category\": \"Chicken\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/menu", "host": ["{{baseUrl}}"], "path": ["api", "menu"] }
+          }
+        },
+        {
+          "name": "POST /api/menu (FAIL - Negative Price -> 400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{managerToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Bad Price Dish\",\n  \"description\": \"Negative price test\",\n  \"price\": -250,\n  \"category\": \"Chicken\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/menu", "host": ["{{baseUrl}}"], "path": ["api", "menu"] }
+          }
+        },
+        {
+          "name": "GET /api/menu/invalid-id (FAIL - Invalid ObjectId -> 400)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/api/menu/not-a-valid-id", "host": ["{{baseUrl}}"], "path": ["api", "menu", "not-a-valid-id"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Tables & Reservations",
+      "item": [
+        {
+          "name": "GET /api/tables",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const tables = pm.response.json();",
+                  "if (Array.isArray(tables) && tables.length > 0) pm.collectionVariables.set('tableId', tables[2].id || tables[0].id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/api/tables", "host": ["{{baseUrl}}"], "path": ["api", "tables"] }
+          }
+        },
+        {
+          "name": "POST /api/reservations (Book Table -> 201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const r = pm.response.json();",
+                  "if (r && r.id) pm.collectionVariables.set('reservationId', r.id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{customerToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerName\": \"Ayesha Khan\",\n  \"phone\": \"0300-1112233\",\n  \"date\": \"2026-12-25\",\n  \"timeSlot\": \"19:00\",\n  \"partySize\": 4,\n  \"tableId\": \"{{tableId}}\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/reservations", "host": ["{{baseUrl}}"], "path": ["api", "reservations"] }
+          }
+        },
+        {
+          "name": "POST /api/reservations (FAIL - Double Book -> 409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{customerToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerName\": \"Duplicate Guest\",\n  \"phone\": \"0300-9998877\",\n  \"date\": \"2026-12-25\",\n  \"timeSlot\": \"19:00\",\n  \"partySize\": 4,\n  \"tableId\": \"{{tableId}}\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/reservations", "host": ["{{baseUrl}}"], "path": ["api", "reservations"] }
+          }
+        },
+        {
+          "name": "GET /api/reservations/my",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/reservations/my", "host": ["{{baseUrl}}"], "path": ["api", "reservations", "my"] }
+          }
+        },
+        {
+          "name": "GET /api/reservations (Manager All)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{managerToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/reservations", "host": ["{{baseUrl}}"], "path": ["api", "reservations"] }
+          }
+        },
+        {
+          "name": "PATCH /api/reservations/:id (Manager Accept)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{managerToken}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"Accepted\"\n}" },
+            "url": { "raw": "{{baseUrl}}/api/reservations/{{reservationId}}", "host": ["{{baseUrl}}"], "path": ["api", "reservations", "{{reservationId}}"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Orders",
+      "item": [
+        {
+          "name": "POST /api/orders (Place Order -> 201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const o = pm.response.json();",
+                  "if (o && o.id) pm.collectionVariables.set('orderId', o.id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{customerToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    { \"menuItemId\": \"{{menuItemId}}\", \"quantity\": 2, \"note\": \"Extra spicy\" }\n  ],\n  \"type\": \"takeaway\",\n  \"pickupTime\": \"In 30 minutes\",\n  \"promoCode\": \"WELCOME10\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/orders", "host": ["{{baseUrl}}"], "path": ["api", "orders"] }
+          }
+        },
+        {
+          "name": "GET /api/orders/my",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/orders/my", "host": ["{{baseUrl}}"], "path": ["api", "orders", "my"] }
+          }
+        },
+        {
+          "name": "GET /api/orders (Manager All)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{managerToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/orders", "host": ["{{baseUrl}}"], "path": ["api", "orders"] }
+          }
+        },
+        {
+          "name": "PATCH /api/orders/:id/status (Manager -> Preparing)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{managerToken}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"Preparing\"\n}" },
+            "url": { "raw": "{{baseUrl}}/api/orders/{{orderId}}/status", "host": ["{{baseUrl}}"], "path": ["api", "orders", "{{orderId}}", "status"] }
+          }
+        },
+        {
+          "name": "PATCH /api/orders/:id/status (FAIL - Cancel after Preparing -> 400)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{customerToken}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"Cancelled\"\n}" },
+            "url": { "raw": "{{baseUrl}}/api/orders/{{orderId}}/status", "host": ["{{baseUrl}}"], "path": ["api", "orders", "{{orderId}}", "status"] }
+          }
+        }
+      ]
+    }
+  ]
+}

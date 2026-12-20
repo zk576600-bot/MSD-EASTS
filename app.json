@@ -1,0 +1,17 @@
+{
+  "expo": {
+    "name": "MSD EATS",
+    "slug": "restaurant-app-mvp",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#0B0B0E",
+    "ios": { "supportsTablet": true },
+    "android": {},
+    "web": {
+      "bundler": "metro",
+      "output": "single",
+      "favicon": "./assets/images/msd-logo.jpg"
+    }
+  }
+}

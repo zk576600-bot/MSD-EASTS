@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 440" width="1060" height="440" font-family="Segoe UI, Arial, sans-serif">
+  <rect width="1060" height="440" fill="#ffffff"/>
+  <text x="530" y="34" text-anchor="middle" font-size="20" font-weight="700" fill="#1F2937">Figure 6: Deployment Diagram — MSD EATS Client, Server &amp; Database</text>
+
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#B45309"/>
+    </marker>
+  </defs>
+
+  <!-- Node 1: Phone / Emulator -->
+  <g>
+    <rect x="40" y="95" width="270" height="250" rx="12" fill="#FFFBEB" stroke="#B45309" stroke-width="2"/>
+    <rect x="40" y="95" width="270" height="40" rx="12" fill="#B45309"/>
+    <text x="175" y="120" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">&lt;&lt;device&gt;&gt; Customer / Manager Phone</text>
+    <rect x="65" y="155" width="220" height="165" rx="8" fill="#ffffff" stroke="#D97706" stroke-width="1.5"/>
+    <text x="175" y="182" text-anchor="middle" font-size="13.5" font-weight="700" fill="#111827">React Native + Expo App</text>
+    <text x="175" y="208" text-anchor="middle" font-size="12" fill="#4B5563">• Expo Go / Android Emulator / Web</text>
+    <text x="175" y="230" text-anchor="middle" font-size="12" fill="#4B5563">• src/api/client.js (BASE_URL)</text>
+    <text x="175" y="252" text-anchor="middle" font-size="12" fill="#4B5563">• AsyncStorage (JWT + User)</text>
+    <text x="175" y="274" text-anchor="middle" font-size="12" fill="#4B5563">• Contexts + useApi + Polling</text>
+    <text x="175" y="298" text-anchor="middle" font-size="11.5" font-weight="600" fill="#92400E">10.0.2.2:5000 / Laptop LAN IP</text>
+  </g>
+
+  <!-- Node 2: Laptop Express Server -->
+  <g>
+    <rect x="395" y="95" width="270" height="250" rx="12" fill="#F3F4F6" stroke="#374151" stroke-width="2"/>
+    <rect x="395" y="95" width="270" height="40" rx="12" fill="#1F2937"/>
+    <text x="530" y="120" text-anchor="middle" font-size="14" font-weight="700" fill="#FBBF24">&lt;&lt;server&gt;&gt; Laptop (Node.js Host)</text>
+    <rect x="420" y="155" width="220" height="165" rx="8" fill="#ffffff" stroke="#4B5563" stroke-width="1.5"/>
+    <text x="530" y="182" text-anchor="middle" font-size="13.5" font-weight="700" fill="#111827">Express REST API (:5000)</text>
+    <text x="530" y="208" text-anchor="middle" font-size="12" fill="#4B5563">• Routes &amp; Controllers (/api/*)</text>
+    <text x="530" y="230" text-anchor="middle" font-size="12" fill="#4B5563">• JWT Auth + bcryptjs Hashing</text>
+    <text x="530" y="252" text-anchor="middle" font-size="12" fill="#4B5563">• Server-side Price &amp; Slot Checks</text>
+    <text x="530" y="274" text-anchor="middle" font-size="12" fill="#4B5563">• Mongoose ODM (server/models)</text>
+    <text x="530" y="298" text-anchor="middle" font-size="11.5" font-weight="600" fill="#374151">PORT=5000 · CORS Enabled</text>
+  </g>
+
+  <!-- Node 3: MongoDB -->
+  <g>
+    <rect x="750" y="95" width="270" height="250" rx="12" fill="#ECFDF5" stroke="#047857" stroke-width="2"/>
+    <rect x="750" y="95" width="270" height="40" rx="12" fill="#065F46"/>
+    <text x="885" y="120" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">&lt;&lt;database&gt;&gt; MongoDB Server</text>
+    <rect x="775" y="155" width="220" height="165" rx="8" fill="#ffffff" stroke="#059669" stroke-width="1.5"/>
+    <text x="885" y="182" text-anchor="middle" font-size="13.5" font-weight="700" fill="#111827">Database: restaurant_app</text>
+    <text x="885" y="208" text-anchor="middle" font-size="12" fill="#4B5563">• users (hashed passwords)</text>
+    <text x="885" y="230" text-anchor="middle" font-size="12" fill="#4B5563">• menuitems (16+ dishes)</text>
+    <text x="885" y="252" text-anchor="middle" font-size="12" fill="#4B5563">• tables (T1–T8)</text>
+    <text x="885" y="274" text-anchor="middle" font-size="12" fill="#4B5563">• reservations &amp; orders</text>
+    <text x="885" y="298" text-anchor="middle" font-size="11.5" font-weight="600" fill="#065F46">Atlas Cloud or Local :27017</text>
+  </g>
+
+  <!-- Links -->
+  <line x1="312" y1="220" x2="392" y2="220" stroke="#B45309" stroke-width="2.2" marker-end="url(#arr)" marker-start="url(#arr)"/>
+  <text x="352" y="202" text-anchor="middle" font-size="11.5" font-weight="700" fill="#92400E">HTTP / JSON</text>
+  <text x="352" y="242" text-anchor="middle" font-size="11" fill="#4B5563">Wi-Fi / LAN</text>
+
+  <line x1="667" y1="220" x2="747" y2="220" stroke="#065F46" stroke-width="2.2" marker-end="url(#arr)" marker-start="url(#arr)"/>
+  <text x="707" y="202" text-anchor="middle" font-size="11.5" font-weight="700" fill="#065F46">Mongoose</text>
+  <text x="707" y="242" text-anchor="middle" font-size="11" fill="#4B5563">MONGO_URI</text>
+
+  <text x="530" y="395" text-anchor="middle" font-size="12.5" fill="#4B5563">All devices read and write to the shared MongoDB database via the Express REST API, enabling real-time multi-device consistency.</text>
+</svg>

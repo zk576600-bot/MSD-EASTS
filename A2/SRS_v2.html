@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Software Requirements Specification - MSD EATS (SRS v2.0)</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    color: #1F2937;
+    font-size: 10.5pt;
+    line-height: 1.45;
+    margin: 0;
+  }
+  .cover {
+    page-break-after: always;
+    text-align: center;
+    padding-top: 190px;
+  }
+  .cover h1 { font-size: 26pt; color: #111827; margin-bottom: 6px; }
+  .cover .sub { font-size: 14pt; color: #B45309; font-weight: 700; margin-bottom: 14px; }
+  .cover .meta { font-size: 10.5pt; color: #4B5563; }
+  h2 {
+    color: #B45309;
+    font-size: 14pt;
+    border-bottom: 2px solid #FDE68A;
+    padding-bottom: 3px;
+    margin-top: 18px;
+    margin-bottom: 8px;
+    page-break-after: avoid;
+  }
+  h3 {
+    color: #111827;
+    font-size: 11.5pt;
+    margin-top: 12px;
+    margin-bottom: 4px;
+    page-break-after: avoid;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 8px 0 12px 0;
+    font-size: 9.2pt;
+  }
+  th, td {
+    border: 1px solid #D1D5DB;
+    padding: 5px 7px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th {
+    background-color: #FEF3C7;
+    color: #111827;
+    font-weight: 700;
+  }
+  tr:nth-child(even) td { background-color: #FAFAFA; }
+  ul { margin: 4px 0 10px 18px; padding: 0; }
+  li { margin-bottom: 3px; }
+  code {
+    font-family: Consolas, monospace;
+    background: #F3F4F6;
+    padding: 1px 4px;
+    border-radius: 3px;
+    font-size: 8.8pt;
+  }
+  .diagram-box {
+    border: 1px solid #E5E7EB;
+    border-radius: 8px;
+    padding: 8px;
+    margin: 10px 0;
+    text-align: center;
+    page-break-inside: avoid;
+  }
+  .diagram-box img { max-width: 100%; height: auto; }
+  .caption { font-size: 9pt; color: #6B7280; margin-top: 4px; }
+  .pb { page-break-before: always; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <h1>Software Requirements Specification</h1>
+  <div class="sub">MSD EATS — Restaurant App MVP (React Native, Node.js, Express, MongoDB)</div>
+  <div class="meta">Assignment 2 · Fall 2026 · Version 2.0 · 18 December 2026</div>
+</div>
+
+<h2>1. Introduction</h2>
+
+<h3>1.1 Purpose</h3>
+<p>
+  This Software Requirements Specification (SRS v2.0) updates the A1 Restaurant App MVP specification for
+  <strong>MSD EATS</strong> to a full-stack architecture. A Node.js + Express REST API and MongoDB database
+  replace the client-only mock data files so all customer and manager devices read from and write to one
+  authoritative source of truth.
+</p>
+
+<h3>1.2 Scope</h3>
+<p><strong>In scope (Version 2.0):</strong></p>
+<ul>
+  <li><strong>Backend Server &amp; Database:</strong> Node.js + Express REST API connected to MongoDB via Mongoose ODM (<code>users</code>, <code>menuitems</code>, <code>tables</code>, <code>reservations</code>, <code>orders</code>).</li>
+  <li><strong>Authentication &amp; Authorization:</strong> Signup and login with <code>bcryptjs</code> password hashing, 1-day JWT tokens, <code>protect</code> and <code>managerOnly</code> Express middleware, and persisted login sessions via AsyncStorage.</li>
+  <li><strong>Shared Menu Management:</strong> Public menu listing with category/search filters, plus manager-only create, price update, availability toggle, and delete endpoints visible across all customer phones.</li>
+  <li><strong>Server-Validated Orders &amp; Reservations:</strong> Server-side order total calculation (ignoring client totals), unavailable-item rejection, forward-only order status lifecycle, 10-second polling on Order Tracking, and conflict-checked table reservations.</li>
+  <li><strong>MSD EATS Mobile App:</strong> Black-and-gold React Native (Expo) UI with realistic Pakistani dish photography, Search, Cart, Promo codes (<code>WELCOME10</code>, <code>FEAST20</code>), Order Summary, Order Tracking, Reservations, Profile, and Manager Dashboard.</li>
+</ul>
+
+<p><strong>Out of scope:</strong></p>
+<ul>
+  <li>Real payment gateway processing (cards/wallets) — still simulated totals only.</li>
+  <li>Push notifications (APNs / FCM) — order updates are delivered via 10-second polling instead.</li>
+</ul>
+
+<h3>1.2.1 A1 Limitations Found &amp; How A2 Solves Each</h3>
+<table>
+  <thead>
+    <tr><th>#</th><th>Problem Observed in A1 (Frontend-Only Prototype)</th><th>How A2 Solves It</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>1</td><td>Manager price edits and availability toggles stayed inside one phone's AsyncStorage; customers still saw old prices and out-of-stock dishes.</td><td>Menu items live in MongoDB (<code>menuitems</code>). Manager edits call <code>PUT /api/menu/:id</code>; customers pull fresh data from <code>GET /api/menu</code>.</td></tr>
+    <tr><td>2</td><td>Orders placed on a customer's phone never reached the manager's device, and status updates used a fake 10/20/30s timer instead of real kitchen progress.</td><td><code>POST /api/orders</code> saves orders in MongoDB; Manager Dashboard loads <code>GET /api/orders</code> and calls <code>PATCH /api/orders/:id/status</code>; Order Tracking polls <code>GET /api/orders/my</code> every 10s.</td></tr>
+    <tr><td>3</td><td>Table reservations were local to the phone, allowing two customers to double-book the same table and time slot.</td><td><code>POST /api/reservations</code> checks seat capacity and existing active bookings in MongoDB, returning HTTP <code>409</code> on conflict.</td></tr>
+    <tr><td>4</td><td>Reinstalling or clearing the app erased all orders, reservations, menu changes, and registered accounts.</td><td>All persistent records are stored in MongoDB; only the active JWT session is kept in AsyncStorage.</td></tr>
+    <tr><td>5</td><td>Passwords were stored in plain text inside local JS files and AsyncStorage, and a client could alter prices or order totals.</td><td>Passwords are hashed with <code>bcryptjs</code>, never returned in API responses, protected by JWT middleware, and order totals are computed strictly on the server from DB prices.</td></tr>
+  </tbody>
+</table>
+
+<h3>1.3 Definitions and Acronyms</h3>
+<table>
+  <thead>
+    <tr><th>Term</th><th>Meaning</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>API</td><td>Application Programming Interface: contract of URLs and JSON payloads exposed by the server.</td></tr>
+    <tr><td>REST</td><td>Representational State Transfer: HTTP-based API design using standard verbs (GET, POST, PUT, PATCH, DELETE).</td></tr>
+    <tr><td>Endpoint</td><td>A specific HTTP method and URL path (e.g., <code>POST /api/orders</code>) handled by a controller.</td></tr>
+    <tr><td>JSON</td><td>JavaScript Object Notation: lightweight text format used for API requests and responses.</td></tr>
+    <tr><td>MongoDB</td><td>Document-oriented NoSQL database storing BSON/JSON documents in collections.</td></tr>
+    <tr><td>Collection</td><td>A grouping of MongoDB documents (equivalent to a table in relational databases).</td></tr>
+    <tr><td>Mongoose</td><td>Object Data Modeling (ODM) library for Node.js that enforces schemas, types, and validation on MongoDB.</td></tr>
+    <tr><td>Middleware</td><td>Express functions executed before route controllers (e.g., <code>cors()</code>, <code>express.json()</code>, <code>protect</code>, <code>managerOnly</code>).</td></tr>
+    <tr><td>JWT</td><td>JSON Web Token: signed token sent in <code>Authorization: Bearer &lt;token&gt;</code> to authenticate requests.</td></tr>
+    <tr><td>HTTP Status Code</td><td>Standard numeric response code: 200 OK, 201 Created, 400 Bad Request, 401 Unauthorized, 403 Forbidden, 404 Not Found, 409 Conflict, 500 Server Error.</td></tr>
+    <tr><td>bcryptjs</td><td>Library used to salt and hash user passwords before storing them in MongoDB.</td></tr>
+    <tr><td>CORS</td><td>Cross-Origin Resource Sharing middleware allowing the Expo Web/mobile client to call the Express server.</td></tr>
+  </tbody>
+</table>
+
+<h2 class="pb">2. Overall Description</h2>
+
+<h3>2.1 User Roles</h3>
+<table>
+  <thead><tr><th>Role</th><th>Key Permissions &amp; Goals</th></tr></thead>
+  <tbody>
+    <tr><td>Customer</td><td>Register/log in (JWT persisted); browse/search/filter/sort menu from DB; favourite dishes; add to cart with notes and promo codes; place Dine-in or Takeaway orders; poll live order status; cancel Pending orders; book and cancel own table reservations.</td></tr>
+    <tr><td>Restaurant Manager</td><td>Log in with manager credentials; view all incoming orders and advance status (Pending → Preparing → Ready → Served or Cancelled while Pending); accept or decline Pending reservations; add, re-price, and toggle availability of menu items in MongoDB.</td></tr>
+  </tbody>
+</table>
+
+<h3>2.2 User Stories</h3>
+<ul>
+  <li><strong>US-C1..C8:</strong> All A1 customer stories remain active, now backed by shared MongoDB persistence and real-time polling.</li>
+  <li><strong>US-M1..M4:</strong> Manager order status updates, reservation decisions, price edits, and out-of-stock toggles propagate immediately to all connected customer devices.</li>
+</ul>
+
+<h2>3. Functional Requirements (Summary of A2 Updates)</h2>
+<table>
+  <thead><tr><th>ID</th><th>Module</th><th>Requirement (v2.0)</th></tr></thead>
+  <tbody>
+    <tr><td>FR-01 to FR-05</td><td>Authentication</td><td>Signup (<code>POST /api/auth/register</code>) hashes password with bcryptjs and returns 409 on duplicate email. Login (<code>POST /api/auth/login</code>) returns 1-day JWT + safe user (no password). Token + user persist in AsyncStorage and clear on logout.</td></tr>
+    <tr><td>FR-06 to FR-13</td><td>Menu &amp; Search</td><td>Menu loads from <code>GET /api/menu</code> (supporting <code>?category=</code> and <code>?search=</code>) via <code>useApi</code> with loading, error, Retry, and pull-to-refresh. Manager mutations call protected <code>POST/PUT/DELETE /api/menu</code>.</td></tr>
+    <tr><td>FR-14 to FR-18</td><td>Cart &amp; Summary</td><td>Cart manages items, notes, and promos (<code>WELCOME10</code>, <code>FEAST20</code>) locally; Order Summary submits <code>POST /api/orders</code> and displays server-verified totals.</td></tr>
+    <tr><td>FR-19 to FR-21</td><td>Reservations</td><td>Tables load from <code>GET /api/tables</code>; booked slots from <code>GET /api/reservations/slots</code>. <code>POST /api/reservations</code> enforces seat count, future date, phone regex, and returns 409 if already booked.</td></tr>
+    <tr><td>FR-22 to FR-24</td><td>Orders &amp; Tracking</td><td><code>POST /api/orders</code> rejects unavailable items and computes subtotal/discount/service/tax/total from DB prices. Order Tracking polls <code>GET /api/orders/my</code> every 10 seconds and clears the interval on unmount.</td></tr>
+    <tr><td>FR-25 to FR-28</td><td>Manager Dashboard</td><td>Loads all orders (<code>GET /api/orders</code>) and reservations (<code>GET /api/reservations</code>); enforces forward-only status transitions (<code>PATCH /api/orders/:id/status</code>) and reservation decisions (<code>PATCH /api/reservations/:id</code>).</td></tr>
+  </tbody>
+</table>
+
+<h2>4. Non-Functional Requirements (A2 Security &amp; Reliability)</h2>
+<ul>
+  <li><strong>NFR-08 (Central Persistence):</strong> Persistent data resides in MongoDB (<code>restaurant_app</code>); AsyncStorage stores only the authenticated JWT + user session.</li>
+  <li><strong>NFR-09 (Reliability):</strong> All Express controllers wrap DB operations in <code>try/catch</code> and forward errors to a central JSON error handler; invalid MongoDB ObjectIds return HTTP <code>400</code>; unknown routes return HTTP <code>404</code>.</li>
+  <li><strong>NFR-10 (Security):</strong> Passwords are never stored or returned in plain text (<code>bcryptjs</code> hashes); protected endpoints validate JWTs and roles via <code>protect</code> and <code>managerOnly</code>.</li>
+</ul>
+
+<h2 class="pb">5. Database Design (MongoDB Collections)</h2>
+<table>
+  <thead>
+    <tr><th>Collection</th><th>Fields and Types</th><th>Relationships and Rules</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>users</code></td>
+      <td><code>_id</code> (ObjectId), <code>fullName</code> (String), <code>email</code> (String), <code>password</code> (String, bcrypt hash), <code>role</code> (String), <code>createdAt</code>, <code>updatedAt</code> (Date)</td>
+      <td><code>fullName</code>, <code>email</code>, <code>password</code> required; <code>email</code> unique &amp; lowercase; <code>password</code> min 8 chars before hashing; <code>role</code> enum <code>['customer','manager']</code> default <code>'customer'</code>.</td>
+    </tr>
+    <tr>
+      <td><code>menuitems</code></td>
+      <td><code>_id</code> (ObjectId), <code>name</code> (String), <code>description</code> (String), <code>price</code> (Number), <code>category</code> (String), <code>extraCategories</code> ([String]), <code>image</code> (String), <code>photoKey</code> (String), <code>rating</code> (String), <code>isSpecial</code> (Boolean), <code>isAvailable</code> (Boolean), <code>createdAt</code>, <code>updatedAt</code></td>
+      <td><code>name</code>, <code>description</code>, <code>price</code>, <code>category</code> required; <code>price</code> min <code>0</code>; <code>isSpecial</code> default <code>false</code>; <code>isAvailable</code> default <code>true</code>. Referenced by <code>Order.items[].menuItem</code>.</td>
+    </tr>
+    <tr>
+      <td><code>tables</code></td>
+      <td><code>_id</code> (ObjectId), <code>tableNumber</code> (Number), <code>name</code> (String), <code>seats</code> (Number)</td>
+      <td>All fields required; <code>tableNumber</code> and <code>name</code> unique; <code>seats</code> min <code>1</code> (seeded T1–T8 from 2 to 12 seats). Referenced by <code>Reservation.table</code> and dine-in <code>Order.table</code>.</td>
+    </tr>
+    <tr>
+      <td><code>reservations</code></td>
+      <td><code>_id</code> (ObjectId), <code>user</code> (ObjectId ref User), <code>customerName</code> (String), <code>phone</code> (String), <code>date</code> (String YYYY-MM-DD), <code>timeSlot</code> (String HH:00), <code>partySize</code> (Number), <code>table</code> (ObjectId ref Table), <code>tableName</code> (String), <code>status</code> (String), <code>createdAt</code>, <code>updatedAt</code></td>
+      <td><code>user</code> references <code>users._id</code>; <code>table</code> references <code>tables._id</code>; <code>partySize</code> min 1 max 12; <code>phone</code> matches <code>/^03\d{2}-\d{7}$/</code>; <code>status</code> enum <code>['Pending','Accepted','Declined','Cancelled']</code> default <code>'Pending'</code>. Server rejects double-booked active slots with <code>409</code>.</td>
+    </tr>
+    <tr>
+      <td><code>orders</code></td>
+      <td><code>_id</code> (ObjectId), <code>orderCode</code> (String), <code>user</code> (ObjectId ref User), <code>customerName</code> (String), <code>items</code> ([{menuItem: ObjectId ref MenuItem, name, price, image, photoKey, quantity, note}]), <code>subtotal</code>, <code>discount</code>, <code>serviceCharge</code>, <code>tax</code>, <code>total</code> (Number), <code>promoCode</code> (String|null), <code>type</code> (String), <code>table</code> (ObjectId ref Table|null), <code>tableName</code> (String|null), <code>pickupTime</code> (String|null), <code>status</code> (String), <code>createdAt</code>, <code>updatedAt</code> (Date)</td>
+      <td><code>user</code> references <code>users._id</code>; each item references <code>menuitems._id</code> with <code>quantity &gt;= 1</code>; <code>type</code> enum <code>['dine-in','takeaway']</code>; <code>status</code> enum <code>['Pending','Preparing','Ready','Served','Cancelled']</code> default <code>'Pending'</code>; <code>timestamps: true</code>; totals computed strictly server-side.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>6. Updated UML &amp; Architecture Diagrams</h2>
+<div class="diagram-box">
+  <img src="UML/1_Sequence_Order.svg" alt="Sequence Diagram - Customer Places an Order" />
+  <div class="caption">Figure 3 (v2): Customer places an order across App, Express Server, and MongoDB, followed by 10-second polling.</div>
+</div>
+
+<div class="diagram-box">
+  <img src="UML/2_Deployment.svg" alt="Deployment Diagram" />
+  <div class="caption">Figure 6: Deployment architecture showing Expo Mobile/Web Client, Laptop Node.js Express Server, and MongoDB.</div>
+</div>
+
+<h2 class="pb">8. API Endpoints</h2>
+<table>
+  <thead>
+    <tr><th>Method</th><th>Endpoint</th><th>Access</th><th>Request Body / Query</th><th>Response</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>GET</td><td><code>/api/health</code></td><td>Public</td><td>None</td><td><code>{ status: "ok", time }</code> (200)</td></tr>
+    <tr><td>POST</td><td><code>/api/auth/register</code></td><td>Public</td><td><code>fullName, email, password, role?</code></td><td><code>{ token, user }</code> (201) or 400 / 409</td></tr>
+    <tr><td>POST</td><td><code>/api/auth/login</code></td><td>Public</td><td><code>email, password</code></td><td><code>{ token, user }</code> (200) or 400 / 401</td></tr>
+    <tr><td>GET</td><td><code>/api/menu</code></td><td>Public</td><td>Query: <code>?category=&amp;search=</code></td><td>Array of menu items (200)</td></tr>
+    <tr><td>GET</td><td><code>/api/menu/:id</code></td><td>Public</td><td>Param: <code>id</code> (ObjectId)</td><td>Single menu item (200) or 400 / 404</td></tr>
+    <tr><td>POST</td><td><code>/api/menu</code></td><td>Manager (JWT)</td><td><code>name, description, price, category, ...</code></td><td>Created menu item (201) or 400 / 401 / 403</td></tr>
+    <tr><td>PUT</td><td><code>/api/menu/:id</code></td><td>Manager (JWT)</td><td>Partial/full fields (<code>price</code>, <code>isAvailable</code>, ...)</td><td>Updated menu item (200) or 400 / 403 / 404</td></tr>
+    <tr><td>DELETE</td><td><code>/api/menu/:id</code></td><td>Manager (JWT)</td><td>Param: <code>id</code> (ObjectId)</td><td><code>{ message, id }</code> (200) or 400 / 403 / 404</td></tr>
+    <tr><td>GET</td><td><code>/api/tables</code></td><td>Public</td><td>None</td><td>List of tables T1–T8 (200)</td></tr>
+    <tr><td>GET</td><td><code>/api/reservations/slots</code></td><td>Public</td><td>Query: <code>?date=YYYY-MM-DD</code></td><td>Active booked <code>{ tableId, date, timeSlot }</code> list (200)</td></tr>
+    <tr><td>POST</td><td><code>/api/reservations</code></td><td>Customer/Auth (JWT)</td><td><code>customerName, phone, date, timeSlot, partySize, tableId</code></td><td>Created reservation (201) or 400 / 409</td></tr>
+    <tr><td>GET</td><td><code>/api/reservations/my</code></td><td>Customer/Auth (JWT)</td><td>None (uses <code>req.user</code>)</td><td>Authenticated user's reservations (200)</td></tr>
+    <tr><td>GET</td><td><code>/api/reservations</code></td><td>Manager (JWT)</td><td>None</td><td>All reservations (200) or 403</td></tr>
+    <tr><td>PATCH</td><td><code>/api/reservations/:id</code></td><td>Auth / Manager (JWT)</td><td><code>{ status: "Accepted" | "Declined" | "Cancelled" }</code></td><td>Updated reservation (200) or 400 / 403 / 404</td></tr>
+    <tr><td>POST</td><td><code>/api/orders</code></td><td>Customer/Auth (JWT)</td><td><code>items[{menuItemId, quantity, note}], type, tableId/pickupTime, promoCode?</code></td><td>Server-priced order (201) or 400 / 404</td></tr>
+    <tr><td>GET</td><td><code>/api/orders/my</code></td><td>Customer/Auth (JWT)</td><td>None (uses <code>req.user</code>)</td><td>Authenticated user's orders (200)</td></tr>
+    <tr><td>GET</td><td><code>/api/orders</code></td><td>Manager (JWT)</td><td>None</td><td>All orders (200) or 403</td></tr>
+    <tr><td>PATCH</td><td><code>/api/orders/:id/status</code></td><td>Auth / Manager (JWT)</td><td><code>{ status: "Preparing"|"Ready"|"Served"|"Cancelled" }</code></td><td>Updated order (200) or 400 / 403 / 404</td></tr>
+  </tbody>
+</table>
+
+</body>
+</html>

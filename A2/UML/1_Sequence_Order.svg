@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 720" width="1120" height="720" font-family="Segoe UI, Arial, sans-serif">
+  <rect width="1120" height="720" fill="#ffffff"/>
+  <text x="560" y="34" text-anchor="middle" font-size="20" font-weight="700" fill="#1F2937">Figure 3 (v2): Sequence Diagram — Customer Places an Order (Full-Stack)</text>
+
+  <!-- Lifelines headers -->
+  <g fill="#FEF3C7" stroke="#B45309" stroke-width="1.5">
+    <rect x="50" y="58" width="150" height="44" rx="6"/>
+    <rect x="330" y="58" width="190" height="44" rx="6"/>
+    <rect x="630" y="58" width="190" height="44" rx="6"/>
+    <rect x="910" y="58" width="160" height="44" rx="6"/>
+  </g>
+  <g font-size="14" font-weight="700" fill="#1F2937" text-anchor="middle">
+    <text x="125" y="85">Customer</text>
+    <text x="425" y="85">React Native App</text>
+    <text x="725" y="85">Express Server (API)</text>
+    <text x="990" y="85">MongoDB (Atlas/Local)</text>
+  </g>
+
+  <!-- Vertical dashed lifelines -->
+  <g stroke="#6B7280" stroke-width="1.5" stroke-dasharray="6,6">
+    <line x1="125" y1="102" x2="125" y2="670"/>
+    <line x1="425" y1="102" x2="425" y2="670"/>
+    <line x1="725" y1="102" x2="725" y2="670"/>
+    <line x1="990" y1="102" x2="990" y2="670"/>
+  </g>
+
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1F2937"/>
+    </marker>
+    <marker id="arrowDashed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F766E"/>
+    </marker>
+  </defs>
+
+  <!-- Step 1 -->
+  <line x1="125" y1="140" x2="420" y2="140" stroke="#1F2937" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <text x="272" y="132" text-anchor="middle" font-size="12" fill="#111827">1. Tap "Add" &amp; open Cart / Review</text>
+
+  <!-- Step 2 -->
+  <line x1="125" y1="185" x2="420" y2="185" stroke="#1F2937" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <text x="272" y="177" text-anchor="middle" font-size="12" fill="#111827">2. Apply promo, pick Dine-in/Takeaway, tap "Place Order"</text>
+
+  <!-- Step 3 -->
+  <line x1="425" y1="230" x2="720" y2="230" stroke="#1F2937" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <text x="572" y="220" text-anchor="middle" font-size="12" font-weight="600" fill="#111827">3. POST /api/orders (Bearer JWT, items, type, promo)</text>
+
+  <!-- Step 4: verify JWT & menu prices -->
+  <path d="M 725 255 L 765 255 L 765 280 L 728 280" fill="none" stroke="#B45309" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <text x="774" y="271" font-size="11.5" fill="#92400E">4. protect() verifies JWT &amp; sets req.user</text>
+
+  <!-- Step 5 -->
+  <line x1="725" y1="315" x2="985" y2="315" stroke="#1F2937" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <text x="857" y="306" text-anchor="middle" font-size="12" fill="#111827">5. MenuItem.find({ _id: { $in: ids } })</text>
+
+  <!-- Step 6 -->
+  <line x1="990" y1="355" x2="730" y2="355" stroke="#0F766E" stroke-width="1.6" stroke-dasharray="5,4" marker-end="url(#arrowDashed)"/>
+  <text x="857" y="346" text-anchor="middle" font-size="12" fill="#0F766E">6. Authoritative prices &amp; isAvailable flags</text>
+
+  <!-- Step 7 -->
+  <path d="M 725 382 L 765 382 L 765 408 L 728 408" fill="none" stroke="#B45309" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <text x="774" y="399" font-size="11.5" fill="#92400E">7. Validate availability &amp; compute total server-side</text>
+
+  <!-- Step 8 -->
+  <line x1="725" y1="445" x2="985" y2="445" stroke="#1F2937" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <text x="857" y="436" text-anchor="middle" font-size="12" fill="#111827">8. Order.create({ status: 'Pending', total, ... })</text>
+
+  <!-- Step 9 -->
+  <line x1="990" y1="485" x2="730" y2="485" stroke="#0F766E" stroke-width="1.6" stroke-dasharray="5,4" marker-end="url(#arrowDashed)"/>
+  <text x="857" y="476" text-anchor="middle" font-size="12" fill="#0F766E">9. Saved Order document (_id, createdAt)</text>
+
+  <!-- Step 10 -->
+  <line x1="725" y1="525" x2="430" y2="525" stroke="#0F766E" stroke-width="1.8" stroke-dasharray="5,4" marker-end="url(#arrowDashed)"/>
+  <text x="577" y="516" text-anchor="middle" font-size="12" font-weight="600" fill="#0F766E">10. HTTP 201 Created + Order JSON</text>
+
+  <!-- Step 11 -->
+  <line x1="425" y1="565" x2="130" y2="565" stroke="#0F766E" stroke-width="1.8" stroke-dasharray="5,4" marker-end="url(#arrowDashed)"/>
+  <text x="277" y="556" text-anchor="middle" font-size="12" fill="#0F766E">11. Clear cart &amp; navigate to OrderTrackingScreen</text>
+
+  <!-- Step 12 Polling -->
+  <rect x="405" y="592" width="610" height="58" rx="8" fill="#F9FAFB" stroke="#D1D5DB"/>
+  <text x="418" y="612" font-size="11.5" font-weight="700" fill="#374151">Loop [every 10s while tracking]</text>
+  <line x1="425" y1="632" x2="720" y2="632" stroke="#1F2937" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="572" y="625" text-anchor="middle" font-size="11.5" fill="#111827">GET /api/orders/my (Bearer JWT)</text>
+  <line x1="725" y1="632" x2="985" y2="632" stroke="#1F2937" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="855" y="625" text-anchor="middle" font-size="11.5" fill="#111827">Order.find({ user })</text>
+</svg>
