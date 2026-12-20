@@ -103,6 +103,21 @@ src/
 | `GET` | `/api/orders` | Manager (JWT) | None | All orders (`200`) / `403` |
 | `PATCH` | `/api/orders/:id/status` | Auth / Manager | `{ status }` | Updated order (`200`) / `400`, `403`, `404` |
 
-## 6. Demo Video & Screenshots
-- **Demo Video Link (<= 4 minutes):** _Add your recorded two-device flow video link here._
-- **Screenshots:** stored under `A2/screenshots/` (API verification, DB records, multi-device price & order sync).
+
+
+https://github.com/user-attachments/assets/3da5638e-7077-42bf-a527-6829c2c56107
+
+
+
+https://github.com/user-attachments/assets/aca40490-99aa-416c-afa1-d9e0d11f7615
+
+<img width="529" height="863" alt="WhatsApp Image 2026-12-20 at 2 59 36 AM" src="https://github.com/user-attachments/assets/149ac149-f71d-4906-a1c2-2232ae669122" />
+<img width="527" height="869" alt="WhatsApp Image 2026-12-20 at 2 59 04 AM" src="https://github.com/user-attachments/assets/351a4119-e1ae-4238-95c8-dd76264d8406" />
+<img width="532" height="866" alt="WhatsApp Image 2026-12-20 at 2 58 35 AM" src="https://github.com/user-attachments/assets/41dd3e1c-caea-4dc9-a41e-d8c54734e711" />
+<img width="519" height="845" alt="WhatsApp Image 2026-12-20 at 2 58 14 AM" src="https://github.com/user-attachments/assets/2e18fa0a-90e9-43d1-a4ec-0263c6f52365" />
+<img width="533" height="869" alt="WhatsApp Image 2026-12-20 at 2 57 44 AM" src="https://github.com/user-attachments/assets/e6fa0a9c-18af-4b6e-aa5a-49f5abb17ddc" />
+
+
+
+https://github.com/user-attachments/assets/bdd1fac1-1893-4ccb-ac17-ad8b6f034e33
+
