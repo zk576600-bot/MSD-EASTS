@@ -6,12 +6,17 @@
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
     "backgroundColor": "#0B0B0E",
-    "ios": { "supportsTablet": true },
+    "ios": {
+      "supportsTablet": true
+    },
     "android": {},
     "web": {
       "bundler": "metro",
       "output": "single",
       "favicon": "./assets/images/msd-logo.jpg"
-    }
+    },
+    "plugins": [
+      "expo-font"
+    ]
   }
 }
